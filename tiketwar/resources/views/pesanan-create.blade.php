@@ -17,8 +17,17 @@
     </div>
 </div>
 
-<form action="{{ route('pesanan.store', $konser) }}" method="POST">
+<form action="{{ route('pesanan.store', $konser) }}" method="POST" id="form-pesan">
     @csrf
+
+    {{-- Token satu aksi pemesanan: klik berulang membawa token yang sama,
+         sehingga server hanya membuat satu pesanan. old() menjaga token
+         tetap sama bila halaman dimuat ulang setelah validasi gagal. --}}
+    <input type="hidden" name="idempotency_key"
+           value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::uuid()) }}">
+    @error('idempotency_key')
+        <div class="alert alert-danger">{{ $message }}</div>
+    @enderror
 
     <div class="mb-3">
         <label for="nama_pemesan" class="form-label">Nama Pemesan</label>
@@ -42,17 +51,29 @@
 
     <div class="mb-3">
         <label for="jumlah" class="form-label">Jumlah Tiket</label>
-        <input type="number" min="1" name="jumlah" id="jumlah"
+        <input type="number" min="1" max="{{ \App\Models\Pesanan::MAKS_TIKET }}"
+                name="jumlah" id="jumlah"
                 class="form-control @error('jumlah') is-invalid @enderror"
                 value="{{ old('jumlah', 1) }}">
         @error('jumlah')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
-        <div class="form-text">Total harga dihitung otomatis oleh server.</div>
+        <div class="form-text">
+            Maksimal {{ \App\Models\Pesanan::MAKS_TIKET }} tiket per pesanan.
+            Total harga dihitung otomatis oleh server.
+        </div>
     </div>
 
-    <button type="submit" class="btn btn-primary">Pesan Sekarang</button>
+    <button type="submit" class="btn btn-primary" id="tombol-pesan">Pesan Sekarang</button>
     <a href="{{ route('konser.detail', ['id' => $konser->id]) }}"
         class="btn btn-outline-secondary">Batal</a>
 </form>
+
+<script>
+    document.getElementById('form-pesan').addEventListener('submit', function () {
+        var tombol = document.getElementById('tombol-pesan');
+        tombol.disabled = true;
+        tombol.textContent = 'Memproses...';
+    });
+</script>
 @endsection
