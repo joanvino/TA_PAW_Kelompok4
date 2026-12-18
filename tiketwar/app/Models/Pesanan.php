@@ -13,6 +13,7 @@ class Pesanan extends Model
     public const MENUNGGU_BAYAR = 'menunggu_bayar';
     public const LUNAS = 'lunas';
     public const BATAL = 'batal';
+    public const MAKS_TIKET = 10;
 
     protected $fillable = [
         'konser_id',
@@ -22,6 +23,7 @@ class Pesanan extends Model
         'harga_satuan',
         'total',
         'status',
+        'idempotency_key',
     ];
 
     protected static function booted(): void
