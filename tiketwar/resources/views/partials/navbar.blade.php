@@ -47,6 +47,11 @@
                         <a class="nav-link {{ request()->routeIs('admin.ulasan.*') ? 'active' : '' }}"
                             href="{{ route('admin.ulasan.index') }}">Ulasan</a>
                     </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('log-aktivitas-admin.*') ? 'active' : '' }}"
+                            href="{{ route('log-aktivitas-admin.index') }}">Log Aktivitas</a>
+                    </li>
                 @endif
             @endauth
 
@@ -78,7 +83,8 @@
 
             @guest
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ route('login') }}">Login Admin</a>
+                    <a class="nav-link"
+                        href="{{ route('login') }}">Login Admin</a>
                 </li>
             @endguest
         </ul>

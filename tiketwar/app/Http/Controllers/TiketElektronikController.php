@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pesanan;
 use App\Models\TiketElektronik;
+use App\Services\LogAktivitasAdminService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -83,6 +84,15 @@ class TiketElektronikController extends Controller
             $tiket->update([
                 'checked_in_at' => now(),
             ]);
+
+            LogAktivitasAdminService::catat(
+                auth()->user(),
+                'CHECK_IN',
+                'Tiket Elektronik',
+                $tiket->id,
+                'Melakukan check-in tiket #' . $tiket->id .
+                ' untuk pesanan #' . $pesanan->id
+            );
 
             return [
                 'success' => 'Check-in berhasil.',

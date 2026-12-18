@@ -165,3 +165,9 @@ Route::get('/konser/kota/{kota}', function ($kota) use ($daftarKonser) {
 
 Route::view('/kontak', 'kontak')
     ->name('kontak');
+
+Route::get('/log-aktivitas-admin', [
+    \App\Http\Controllers\LogAktivitasAdminController::class,
+    'index'
+])->middleware('auth')->name('log-aktivitas-admin.index');
+

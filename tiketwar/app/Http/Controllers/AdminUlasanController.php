@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ulasan;
+use App\Services\LogAktivitasAdminService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AdminUlasanController extends Controller
@@ -24,7 +26,19 @@ class AdminUlasanController extends Controller
     {
         abort_unless(auth()->user()?->role === 'admin', 403);
 
-        $ulasan->delete();
+        DB::transaction(function () use ($ulasan) {
+            $idUlasan = $ulasan->id;
+
+            if ($ulasan->delete()) {
+                LogAktivitasAdminService::catat(
+                    auth()->user(),
+                    'HAPUS',
+                    'Ulasan',
+                    $idUlasan,
+                    'Menghapus ulasan #' . $idUlasan
+                );
+            }
+        });
 
         return redirect()
             ->route('admin.ulasan.index')

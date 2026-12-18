@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Konser;
 use App\Models\Pesanan;
+use App\Services\LogAktivitasAdminService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,7 +36,6 @@ class PesananController extends Controller
 
         try {
             DB::transaction(function () use ($konser, $data, $key) {
-                
                 $terkunci = Konser::lockForUpdate()->findOrFail($konser->id);
 
                 if ($key && $this->cekToken($key, $terkunci, $data['email'])) {
@@ -75,6 +75,7 @@ class PesananController extends Controller
                     'idempotency_key' => 'Token pemesanan tidak valid. Muat ulang halaman lalu coba lagi.',
                 ]);
             }
+
             throw $e;
         }
 
@@ -116,8 +117,18 @@ class PesananController extends Controller
             }
 
             $terkunci->update(['status' => Pesanan::LUNAS]);
-                $terkunci->terbitkanTiket();
-                return true;
+
+            $terkunci->terbitkanTiket();
+
+            LogAktivitasAdminService::catat(
+                auth()->user(),
+                'BAYAR',
+                'Pesanan',
+                $terkunci->id,
+                'Menandai pesanan #' . $terkunci->id . ' sebagai lunas dan menerbitkan tiket elektronik'
+            );
+
+            return true;
         });
 
         if (! $berhasil) {
@@ -142,6 +153,14 @@ class PesananController extends Controller
                 ->increment('sisa', $terkunci->jumlah);
 
             $terkunci->update(['status' => Pesanan::BATAL]);
+
+            LogAktivitasAdminService::catat(
+                auth()->user(),
+                'BATAL',
+                'Pesanan',
+                $terkunci->id,
+                'Membatalkan pesanan #' . $terkunci->id
+            );
 
             return true;
         });
