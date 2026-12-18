@@ -21,9 +21,19 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (! Auth::attempt($credentials)) {
+        if (!Auth::attempt($credentials)) {
             return back()
                 ->withErrors(['email' => 'Email atau kata sandi salah.'])
+                ->onlyInput('email');
+        }
+
+        if (Auth::user()->role !== 'admin') {
+            Auth::logout();
+
+            return back()
+                ->withErrors([
+                    'email' => 'Akses ditolak. Hanya admin yang dapat masuk.',
+                ])
                 ->onlyInput('email');
         }
 
