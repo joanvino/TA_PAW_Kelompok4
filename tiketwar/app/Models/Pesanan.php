@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Pesanan extends Model
@@ -44,5 +45,39 @@ class Pesanan extends Model
     public function ulasan(): HasOne
     {
         return $this->hasOne(Ulasan::class);
+    }
+
+    public function tiketElektroniks(): HasMany
+    {
+        return $this->hasMany(TiketElektronik::class);
+    }
+
+    public function terbitkanTiket(): void
+    {
+        if ($this->status !== self::LUNAS) {
+            return;
+        }
+
+        for ($i = 1; $i <= $this->jumlah; $i++) {
+
+            $sudahAda = $this->tiketElektroniks()
+                ->where('nomor_tiket', $i)
+                ->exists();
+
+            if ($sudahAda) {
+                continue;
+            }
+
+            do {
+                $kode = 'TKT-' . strtoupper(Str::random(12));
+            } while (
+                TiketElektronik::where('kode_tiket', $kode)->exists()
+            );
+
+            $this->tiketElektroniks()->create([
+                'nomor_tiket' => $i,
+                'kode_tiket' => $kode,
+            ]);
+        }
     }
 }
