@@ -11,7 +11,11 @@
             <li class="nav-item"><a class="nav-link {{ request()->routeIs('pesanan.*') ? 'active' : '' }}"
                 href="{{ route('pesanan.index') }}">Pesanan</a></li>
             <li class="nav-item"><a class="nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}"
-                href="{{ route('laporan.index') }}">Laporan</a></li> 
+                href="{{ route('laporan.index') }}">Laporan</a></li>
+
+            <li class="nav-item"><a class="nav-link {{ request()->routeIs('log-aktivitas-admin.*') ? 'active' : '' }}"
+                href="{{ route('log-aktivitas-admin.index') }}">Log Aktivitas</a></li>
+
             @endauth
             <li class="nav-item"><a class="nav-link {{ request()->routeIs('tentang') ? 'active' : '' }}"
                 href="{{ route('tentang') }}">Tentang</a></li>
