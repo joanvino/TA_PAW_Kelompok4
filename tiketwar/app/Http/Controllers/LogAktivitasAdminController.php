@@ -10,6 +10,8 @@ class LogAktivitasAdminController extends Controller
 {
     public function index(Request $request): View
     {
+        abort_unless($request->user()?->role === 'admin', 403);
+        
         $filter = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'aksi' => ['nullable', 'string', 'max:50'],

@@ -7,9 +7,6 @@ use Illuminate\Database\Seeder;
 
 class AdminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $email = config('admin.email');
@@ -22,7 +19,11 @@ class AdminSeeder extends Seeder
 
         User::updateOrCreate(
             ['email' => $email],
-            ['name' => config('admin.name'), 'password' => $password],
+            [
+                'name' => config('admin.name'),
+                'password' => $password,
+                'role' => 'admin',
+            ],
         );
     }
 }

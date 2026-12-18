@@ -7,15 +7,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class PesananResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
         return [
             'id' => $this->id,
+            'kode_pesanan' => $this->kode_pesanan,
             'konser_id' => $this->konser_id,
             'nama_pemesan' => $this->nama_pemesan,
             'email' => $this->email,
@@ -27,4 +23,3 @@ class PesananResource extends JsonResource
         ];
     }
 }
-
