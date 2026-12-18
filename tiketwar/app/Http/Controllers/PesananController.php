@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Konser;
 use App\Models\Pesanan;
+use App\Services\LogAktivitasAdminService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,6 @@ class PesananController extends Controller
         ]);
 
         DB::transaction(function () use ($konser, $data) {
-  
             $terkunci = Konser::lockForUpdate()->findOrFail($konser->id);
 
             if ($data['jumlah'] > $terkunci->sisa) {
@@ -63,14 +63,22 @@ class PesananController extends Controller
 
             $terkunci->update(['status' => Pesanan::LUNAS]);
 
-                return true;
+            LogAktivitasAdminService::catat(
+                auth()->user(),
+                'BAYAR',
+                'Pesanan',
+                $terkunci->id,
+                'Menandai pesanan #' . $terkunci->id . ' sebagai lunas'
+            );
+
+            return true;
         });
-        
+
         if (! $berhasil) {
             return redirect()->route('pesanan.index')
                 ->with('error', 'Hanya pesanan menunggu bayar yang bisa dibayar.');
         }
-        
+
         return redirect()->route('pesanan.index')
             ->with('success', 'Pesanan ditandai lunas.');
     }
@@ -88,6 +96,14 @@ class PesananController extends Controller
                 ->increment('sisa', $terkunci->jumlah);
 
             $terkunci->update(['status' => Pesanan::BATAL]);
+
+            LogAktivitasAdminService::catat(
+                auth()->user(),
+                'BATAL',
+                'Pesanan',
+                $terkunci->id,
+                'Membatalkan pesanan #' . $terkunci->id
+            );
 
             return true;
         });

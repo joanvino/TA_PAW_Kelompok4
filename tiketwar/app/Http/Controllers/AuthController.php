@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\LogAktivitasAdminService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,11 +30,29 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        LogAktivitasAdminService::catat(
+            Auth::user(),
+            'LOGIN',
+            'Autentikasi',
+            null,
+            'Admin berhasil login'
+        );
+
         return redirect()->intended(route('pesanan.index'));
     }
 
     public function logout(Request $request): RedirectResponse
     {
+        if (Auth::check()) {
+            LogAktivitasAdminService::catat(
+                Auth::user(),
+                'LOGOUT',
+                'Autentikasi',
+                null,
+                'Admin berhasil logout'
+            );
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Konser;
-use App\Models\Promotor; 
+use App\Models\Promotor;
+use App\Services\LogAktivitasAdminService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request; 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class KonserController extends Controller
@@ -15,7 +17,7 @@ class KonserController extends Controller
         $daftarKonser = Konser::with('promotor')
             ->when($request->query('kota'), fn ($query, $kota) => $query->where('kota', $kota))
             ->orderBy('tanggal')->get();
-        
+
         $daftarKota = Konser::select('kota')->distinct()->orderBy('kota')->pluck('kota');
 
         return view('konser', compact('daftarKonser', 'daftarKota'));
@@ -24,12 +26,14 @@ class KonserController extends Controller
     public function show($id): View
     {
         $konser = Konser::with('promotor')->findOrFail($id);
+
         return view('konser-detail', compact('konser'));
     }
 
     public function create(): View
     {
         $daftarPromotor = Promotor::orderBy('nama')->get();
+
         return view('konser-create', compact('daftarPromotor'));
     }
 
@@ -45,10 +49,20 @@ class KonserController extends Controller
             'deskripsi' => ['nullable', 'string'],
         ]);
 
-        Konser::create($data);
+        DB::transaction(function () use ($data, $request) {
+            $konser = Konser::create($data);
+
+            LogAktivitasAdminService::catat(
+                $request->user(),
+                'TAMBAH',
+                'Konser',
+                $konser->id,
+                'Menambahkan konser: ' . $konser->nama
+            );
+        });
 
         return redirect()->route('konser.index')
-        ->with('success', 'Konser berhasil ditambahkan.');
+            ->with('success', 'Konser berhasil ditambahkan.');
     }
 
     public function edit($id): View
@@ -58,7 +72,7 @@ class KonserController extends Controller
 
         return view('konser-edit', compact('konser', 'daftarPromotor'));
     }
- // BARU: menyimpan perubahan
+
     public function update(Request $request, $id): RedirectResponse
     {
         $konser = Konser::findOrFail($id);
@@ -73,7 +87,17 @@ class KonserController extends Controller
             'deskripsi' => ['nullable', 'string'],
         ]);
 
-        $konser->update($data);
+        DB::transaction(function () use ($konser, $data, $request) {
+            if ($konser->update($data) && $konser->wasChanged()) {
+                LogAktivitasAdminService::catat(
+                    $request->user(),
+                    'UBAH',
+                    'Konser',
+                    $konser->id,
+                    'Mengubah konser: ' . $konser->nama
+                );
+            }
+        });
 
         return redirect()->route('konser.index')
             ->with('success', 'Konser berhasil diubah.');
@@ -82,7 +106,22 @@ class KonserController extends Controller
     public function destroy($id): RedirectResponse
     {
         $konser = Konser::findOrFail($id);
-        $konser->delete();
+
+        DB::transaction(function () use ($konser) {
+            $idKonser = $konser->id;
+            $namaKonser = $konser->nama;
+
+            if ($konser->delete()) {
+                LogAktivitasAdminService::catat(
+                    auth()->user(),
+                    'HAPUS',
+                    'Konser',
+                    $idKonser,
+                    'Menghapus konser: ' . $namaKonser
+                );
+            }
+        });
+
         return redirect()->route('konser.index')
             ->with('success', 'Konser berhasil dihapus.');
     }
