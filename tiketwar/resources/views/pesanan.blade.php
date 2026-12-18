@@ -57,8 +57,22 @@
                             <button type="submit" 
                                     class="btn btn-sm btn-outline-danger">Batal</button>
                         </form>
+                    @elseif (
+                        $pesanan->status === 'lunas'
+                        && auth()->user()?->role === 'admin'
+                    )
+
+                        <a href="{{ route('tiket.show', $pesanan) }}"
+                        class="btn btn-sm btn-primary">
+
+                            Lihat Tiket
+
+                        </a>
+
                     @else
+
                         <span class="text-muted">-</span>
+
                     @endif
                 </td>
             </tr>
