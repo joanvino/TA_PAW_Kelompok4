@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
 class Pesanan extends Model
 {
@@ -21,8 +23,26 @@ class Pesanan extends Model
         'status',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (Pesanan $pesanan) {
+            if (blank($pesanan->kode_pesanan)) {
+                do {
+                    $kode = strtoupper(Str::random(16));
+                } while (static::where('kode_pesanan', $kode)->exists());
+
+                $pesanan->kode_pesanan = $kode;
+            }
+        });
+    }
+
     public function konser(): BelongsTo
     {
         return $this->belongsTo(Konser::class);
+    }
+
+    public function ulasan(): HasOne
+    {
+        return $this->hasOne(Ulasan::class);
     }
 }
