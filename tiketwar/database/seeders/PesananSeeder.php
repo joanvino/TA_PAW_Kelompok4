@@ -68,6 +68,10 @@ class PesananSeeder extends Seeder
         $pesanan->created_at = now()->subDays($hariLalu);
         $pesanan->save();
 
+        if ($pesanan->status === Pesanan::LUNAS) {
+            $pesanan->terbitkanTiket();
+        }
+
         if ($status !== Pesanan::BATAL) {
             $konser->decrement('sisa', $jumlah);
         }

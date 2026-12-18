@@ -62,7 +62,7 @@ class PesananController extends Controller
             }
 
             $terkunci->update(['status' => Pesanan::LUNAS]);
-
+                $terkunci->terbitkanTiket();
                 return true;
         });
         
