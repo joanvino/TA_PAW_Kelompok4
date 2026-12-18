@@ -29,6 +29,19 @@
                         href="{{ route('laporan.index') }}">Laporan</a>
                 </li>
 
+                <li class="nav-item">
+
+                    <a class="nav-link {{
+                        request()->routeIs('tiket.*') ? 'active' : ''
+                    }}"
+                    href="{{ route('tiket.checkin') }}">
+
+                        Check-in
+
+                    </a>
+
+                </li>
+
                 @if (auth()->user()->role === 'admin')
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('admin.ulasan.*') ? 'active' : '' }}"

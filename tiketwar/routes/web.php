@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PesananController;
+use App\Http\Controllers\TiketElektronikController;
 use App\Http\Controllers\KonserController;
 use App\Http\Controllers\PromotorController;
 use App\Http\Controllers\AdminUlasanController;
@@ -87,6 +88,28 @@ Route::middleware('auth')->group(function () {
     Route::patch('/pesanan/{pesanan}/batal', [PesananController::class, 'batal'])
         ->whereNumber('pesanan')
         ->name('pesanan.batal');
+    
+    // Tiket Elektronik
+    Route::get(
+        '/pesanan/{pesanan}/tiket',
+        [TiketElektronikController::class, 'show']
+    )   
+        ->whereNumber('pesanan')
+        ->name('tiket.show');
+
+    // Halaman Check-in
+    Route::get(
+        '/check-in',
+        [TiketElektronikController::class, 'checkin']
+    )
+        ->name('tiket.checkin');
+
+    // Proses Check-in
+    Route::post(
+        '/check-in',
+        [TiketElektronikController::class, 'prosesCheckin']
+    )
+        ->name('tiket.prosesCheckin');
 
     // Laporan
     Route::get('/laporan', [LaporanController::class, 'index'])

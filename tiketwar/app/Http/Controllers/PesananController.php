@@ -36,7 +36,6 @@ class PesananController extends Controller
 
         try {
             DB::transaction(function () use ($konser, $data, $key) {
-
                 $terkunci = Konser::lockForUpdate()->findOrFail($konser->id);
 
                 if ($key && $this->cekToken($key, $terkunci, $data['email'])) {
@@ -119,12 +118,14 @@ class PesananController extends Controller
 
             $terkunci->update(['status' => Pesanan::LUNAS]);
 
+            $terkunci->terbitkanTiket();
+
             LogAktivitasAdminService::catat(
                 auth()->user(),
                 'BAYAR',
                 'Pesanan',
                 $terkunci->id,
-                'Menandai pesanan #' . $terkunci->id . ' sebagai lunas'
+                'Menandai pesanan #' . $terkunci->id . ' sebagai lunas dan menerbitkan tiket elektronik'
             );
 
             return true;
